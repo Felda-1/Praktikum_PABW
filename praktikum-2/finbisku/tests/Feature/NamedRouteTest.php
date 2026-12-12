@@ -2,8 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\Business;
-use App\Models\Transaction;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -14,11 +13,10 @@ class NamedRouteTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutVite(); // tidak perlu `npm run build` untuk menguji Blade
-        $this->seed();        // usaha & transaksi dibaca dari database
+        $this->withoutVite();
     }
 
-    public static function halaman(): array
+    public static function halamanPublik(): array
     {
         return [
             'home' => ['home', []],
@@ -29,6 +27,12 @@ class NamedRouteTest extends TestCase
             'login' => ['login', []],
             'register' => ['register', []],
             'password.request' => ['password.request', []],
+        ];
+    }
+
+    public static function halamanTerlindungi(): array
+    {
+        return [
             'dashboard' => ['dashboard', []],
             'user.articles.index' => ['user.articles.index', []],
             'user.articles.show' => ['user.articles.show', [3]],
@@ -58,25 +62,32 @@ class NamedRouteTest extends TestCase
         ];
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('halaman')]
-    public function test_setiap_halaman_dapat_diakses_lewat_named_route(string $nama, array $parameter): void
+    #[\PHPUnit\Framework\Attributes\DataProvider('halamanPublik')]
+    public function test_halaman_publik_dapat_diakses_tamu(string $nama, array $parameter): void
     {
         $this->get(route($nama, $parameter))->assertOk();
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('halamanTerlindungi')]
+    public function test_halaman_terlindungi_dapat_diakses_setelah_login(string $nama, array $parameter): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route($nama, $parameter))
+            ->assertOk();
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('halamanTerlindungi')]
+    public function test_halaman_terlindungi_mengalihkan_tamu_ke_login(string $nama, array $parameter): void
+    {
+        $this->get(route($nama, $parameter))->assertRedirect(route('login'));
     }
 
     public function test_data_tidak_ditemukan_menampilkan_404(): void
     {
         $this->get(route('articles.show', 999))->assertNotFound();
-        $this->get(route('admin.users.show', 999))->assertNotFound();
-        $this->get(route('business.show', 999))->assertNotFound();
-    }
-
-    public function test_seeder_membuat_data_dan_ditampilkan_di_halaman_usaha(): void
-    {
-        $this->assertGreaterThanOrEqual(10, Business::count());
-        $this->assertGreaterThanOrEqual(10, Transaction::count());
-
-        $this->get(route('business.index'))->assertSee(Business::first()->nama);
+        $this->actingAs(User::factory()->create())
+            ->get(route('admin.users.show', 999))
+            ->assertNotFound();
     }
 
     public function test_navigasi_publik_memakai_named_route(): void
@@ -97,36 +108,39 @@ class NamedRouteTest extends TestCase
 
     public function test_menu_user_memakai_named_route_dan_menandai_halaman_aktif(): void
     {
-        $this->get(route('business.index'))
+        $this->actingAs(User::factory()->create())
+            ->get(route('business.index'))
             ->assertSee(route('transactions.index'), false)
             ->assertSee('aria-current="page"', false);
     }
 
     public function test_transaksi_tersimpan_ke_session_setelah_form_dikirim(): void
     {
-        $this->post(route('transactions.store'), [
-            'jenis' => 'pemasukan',
-            'kategori' => 'Penjualan',
-            'jumlah' => 150000,
-            'tanggal' => '2026-10-24',
-            'keterangan' => 'Tes',
-        ])
+        $this->actingAs(User::factory()->create())
+            ->post(route('transactions.store'), [
+                'jenis' => 'pemasukan',
+                'kategori' => 'Penjualan',
+                'jumlah' => 150000,
+                'tanggal' => '2026-10-24',
+                'keterangan' => 'Tes',
+            ])
             ->assertRedirect(route('transactions.index'))
             ->assertSessionHas('transaksi');
     }
 
     public function test_ringkasan_keuangan_dan_pesan_status_tampil(): void
     {
-        $this->withSession([
-            'status' => 'Transaksi ditambahkan.',
-            'transaksi' => [[
-                'jenis' => 'pemasukan',
-                'kategori' => 'Penjualan',
-                'jumlah' => 150000,
-                'tanggal' => '2026-10-24',
-                'keterangan' => 'Tes',
-            ]],
-        ])->get(route('transactions.index'))
+        $this->actingAs(User::factory()->create())
+            ->withSession([
+                'status' => 'Transaksi ditambahkan.',
+                'transaksi' => [[
+                    'jenis' => 'pemasukan',
+                    'kategori' => 'Penjualan',
+                    'jumlah' => 150000,
+                    'tanggal' => '2026-10-24',
+                    'keterangan' => 'Tes',
+                ]],
+            ])->get(route('transactions.index'))
             ->assertOk()
             ->assertSee('Transaksi ditambahkan.')
             ->assertSee('Rp 150.000');

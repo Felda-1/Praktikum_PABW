@@ -1,6 +1,10 @@
 @props(['label', 'name', 'type' => 'text', 'value' => null, 'placeholder' => '', 'options' => [], 'rows' => 5])
 @php
-    $kelas = 'w-full rounded-input border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-finbisku-gold-300 focus:border-finbisku-gold-400';
+    $adaError = $errors->has($name);
+    $kelas = 'w-full rounded-input border bg-white px-3 py-2.5 text-sm text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:ring-2 '
+        . ($adaError
+            ? 'border-red-500 focus:ring-red-200 focus:border-red-500'
+            : 'border-neutral-300 focus:ring-finbisku-gold-300 focus:border-finbisku-gold-400');
     $isi = $type === 'password' ? null : old($name, $value);
 @endphp
 <div>
@@ -12,8 +16,13 @@
             @endforeach
         </select>
     @elseif ($type === 'textarea')
-        <textarea id="{{ $name }}" name="{{ $name }}" rows="{{ $rows }}" placeholder="{{ $placeholder }}" class="{{ $kelas }}">{{ $isi }}</textarea>
+        <textarea id="{{ $name }}" name="{{ $name }}" rows="{{ $rows }}" placeholder="{{ $placeholder }}"
+            class="{{ $kelas }}">{{ $isi }}</textarea>
     @else
-        <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" placeholder="{{ $placeholder }}" value="{{ $isi }}" class="{{ $kelas }}">
+        <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" placeholder="{{ $placeholder }}" value="{{ $isi }}"
+            class="{{ $kelas }}" @if ($adaError) aria-invalid="true" @endif>
     @endif
+    @error($name)
+        <p class="mt-1.5 text-sm font-semibold text-red-600" role="alert">{{ $message }}</p>
+    @enderror
 </div>
