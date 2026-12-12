@@ -3,6 +3,10 @@
 @section('title', 'Daftar Laporan')
 @section('judul', 'Daftar Laporan Banjir')
 
+@if (session('status'))
+    <x-alert type="success">{{ session('status') }}</x-alert>
+@endif
+
 @section('content')
 
     <p class="legend">

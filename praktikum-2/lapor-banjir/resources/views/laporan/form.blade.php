@@ -1,10 +1,7 @@
 @extends('layouts.app')
-
 @section('title', 'Form Pelaporan')
 @section('judul', 'Form Pelaporan Banjir')
-
 @section('content')
-
     @if ($errors->any())
         <x-alert type="danger" title="Laporan belum dapat dikirim">
             Periksa kembali isian Anda di bawah ini.
@@ -53,5 +50,4 @@
 
         <button type="submit" class="btn">Kirim Laporan</button>
     </form>
-
 @endsection

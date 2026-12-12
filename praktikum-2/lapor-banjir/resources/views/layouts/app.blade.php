@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Beranda') | LaporBanjir BPBD Kab. Bandung</title>
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
+
 <body>
 
     <header class="site-header">
@@ -18,9 +20,24 @@
     <nav class="site-nav">
         <div class="container">
             <a href="{{ route('laporan.form') }}"
-               class="{{ request()->routeIs('laporan.form', 'laporan.konfirmasi') ? 'active' : '' }}">Buat Laporan</a>
-            <a href="{{ route('laporan.index') }}"
-               class="{{ request()->routeIs('laporan.index') ? 'active' : '' }}">Daftar Laporan</a>
+                class="{{ request()->routeIs('laporan.form', 'laporan.konfirmasi') ? 'active' : '' }}">Buat Laporan</a>
+
+            @auth
+                <a href="{{ route('laporan.index') }}"
+                    class="{{ request()->routeIs('laporan.index') ? 'active' : '' }}">Daftar Laporan</a>
+                <a href="{{ route('profil') }}" class="{{ request()->routeIs('profil') ? 'active' : '' }}">Profil
+                    Petugas</a>
+
+                <form action="{{ route('logout') }}" method="POST" class="nav-logout">
+                    @csrf
+                    <button type="submit">Logout ({{ Auth::user()->name }})</button>
+                </form>
+            @endauth
+
+            @guest
+                <a href="{{ route('login') }}" class="{{ request()->routeIs('login') ? 'active' : '' }}">Login</a>
+                <a href="{{ route('register') }}" class="{{ request()->routeIs('register') ? 'active' : '' }}">Register</a>
+            @endguest
         </div>
     </nav>
 
@@ -37,4 +54,5 @@
 
     <script src="{{ asset('js/script.js') }}"></script>
 </body>
+
 </html>

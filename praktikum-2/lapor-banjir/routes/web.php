@@ -1,22 +1,30 @@
 <?php
 
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\ProfilController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return redirect()->route('laporan.form');
-});
+Route::get('/', fn() => redirect()->route('laporan.form'));
 
-// Halaman form pelaporan
+// ===== Publik: warga tanpa login =====
 Route::get('/lapor', [LaporanController::class, 'create'])->name('laporan.form');
-
-// Halaman konfirmasi (form dikirim via POST)
 Route::post('/konfirmasi', [LaporanController::class, 'konfirmasi'])->name('laporan.konfirmasi');
+Route::get('/konfirmasi', fn() => redirect()->route('laporan.form'));
 
-// Jika /konfirmasi dibuka langsung lewat URL (GET), arahkan kembali ke form
-Route::get('/konfirmasi', function () {
-    return redirect()->route('laporan.form');
+// ===== Hanya tamu (belum login) =====
+Route::middleware('guest')->group(function () {
+    Route::get('/register', [RegisterController::class, 'showForm'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store'])->name('register.store');
+
+    Route::get('/login', [LoginController::class, 'showForm'])->name('login');
+    Route::post('/login', [LoginController::class, 'authenticate'])->name('login.store');
 });
 
-// Halaman daftar laporan
-Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+// ===== Hanya petugas yang sudah login =====
+Route::middleware('auth')->group(function () {
+    Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+    Route::get('/profil', [ProfilController::class, 'show'])->name('profil');
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+});
