@@ -1,0 +1,76 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+
+  --color-cream-50: #fdfbf7;
+  --color-cream-100: #faf4ea;
+  --color-cream-200: #f2e7d8;
+  --color-cream-300: #e8d7c0;
+
+  --color-brown-50: #f7f2ec;
+  --color-brown-100: #ede2d6;
+  --color-brown-200: #d9c4ae;
+  --color-brown-300: #be9d7d;
+  --color-brown-400: #9f7652;
+  --color-brown-500: #855b3a;
+  --color-brown-600: #6b462b;
+  --color-brown-700: #533421;
+  --color-brown-800: #3d2518;
+  --color-brown-900: #2a1a11;
+
+  --color-gold-100: #f8ebcf;
+  --color-gold-200: #efd49a;
+  --color-gold-300: #e2b76a;
+  --color-gold-400: #d29a43;
+  --color-gold-500: #b97f2e;
+  --color-gold-600: #966225;
+}
+
+html {
+  background: var(--color-cream-50);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-cream-50);
+  color: var(--color-brown-900);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-brown-100 bg-white shadow-sm;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brown-700 px-4 py-2.5 text-sm font-semibold text-cream-50 transition hover:bg-brown-800 focus:outline-none focus:ring-2 focus:ring-brown-300 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-brown-200 bg-white px-4 py-2.5 text-sm font-semibold text-brown-700 transition hover:bg-cream-100 focus:outline-none focus:ring-2 focus:ring-brown-200;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-200;
+  }
+
+  .input-base {
+    @apply w-full rounded-xl border border-brown-200 bg-white px-3.5 py-2.5 text-sm text-brown-900 outline-none transition placeholder:text-brown-300 focus:border-brown-400 focus:ring-2 focus:ring-brown-100;
+  }
+
+  .label-base {
+    @apply mb-1.5 block text-sm font-semibold text-brown-800;
+  }
+
+  .badge-neutral {
+    @apply inline-flex items-center rounded-full bg-cream-100 px-2.5 py-1 text-xs font-semibold text-brown-700;
+  }
+
+  .badge-gold {
+    @apply inline-flex items-center rounded-full bg-gold-100 px-2.5 py-1 text-xs font-semibold text-gold-600;
+  }
+}
