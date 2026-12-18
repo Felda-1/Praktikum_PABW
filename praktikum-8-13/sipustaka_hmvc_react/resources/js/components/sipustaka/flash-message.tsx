@@ -1,0 +1,26 @@
+import { usePage } from '@inertiajs/react';
+
+export function FlashMessage() {
+    const { flash } = usePage<{
+        flash?: { success?: string | null; error?: string | null };
+    }>().props;
+
+    if (!flash?.success && !flash?.error) {
+        return null;
+    }
+
+    return (
+        <div className="mb-5 space-y-2">
+            {flash.success && (
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">
+                    {flash.success}
+                </div>
+            )}
+            {flash.error && (
+                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200">
+                    {flash.error}
+                </div>
+            )}
+        </div>
+    );
+}
