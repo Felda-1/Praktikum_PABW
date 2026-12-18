@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Business;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -71,9 +72,30 @@ class NamedRouteTest extends TestCase
     #[\PHPUnit\Framework\Attributes\DataProvider('halamanTerlindungi')]
     public function test_halaman_terlindungi_dapat_diakses_setelah_login(string $nama, array $parameter): void
     {
-        $this->actingAs(User::factory()->create())
+        $user = str_starts_with($nama, 'admin.')
+            ? User::factory()->create(['role' => 'admin'])
+            : User::factory()->create(['role' => 'user']);
+
+        if (in_array($nama, ['business.show', 'business.edit'], true)) {
+            Business::create([
+                'nama' => 'Usaha Uji',
+                'jenis' => 'Kuliner',
+                'kota' => 'Bandung',
+                'user_id' => $user->id,
+            ]);
+        }
+
+        $this->actingAs($user)
             ->get(route($nama, $parameter))
             ->assertOk();
+    }
+
+    public function test_user_biasa_mendapat_403_pada_halaman_admin(): void
+    {
+        $user = User::factory()->create(['role' => 'user']);
+
+        $this->actingAs($user)->get(route('admin.dashboard'))->assertForbidden();
+        $this->actingAs($user)->get(route('admin.users.index'))->assertForbidden();
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('halamanTerlindungi')]
@@ -85,7 +107,7 @@ class NamedRouteTest extends TestCase
     public function test_data_tidak_ditemukan_menampilkan_404(): void
     {
         $this->get(route('articles.show', 999))->assertNotFound();
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->create(['role' => 'admin']))
             ->get(route('admin.users.show', 999))
             ->assertNotFound();
     }

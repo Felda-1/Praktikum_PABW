@@ -12,18 +12,26 @@ class UserSeeder extends Seeder
     {
         $faker = FakerFactory::create('id_ID');
 
-        // Akun tetap untuk demo/login saat presentasi.
         User::updateOrCreate(
             ['email' => 'demo@finbisku.id'],
-            ['name' => 'Demo FINBISKU', 'password' => 'password123']
+            ['name' => 'Demo FINBISKU', 'password' => 'password123', 'role' => 'admin']
         );
 
-        // 6 akun dummy dari Faker (total 7 akun).
+        User::updateOrCreate(
+            ['email' => 'user@finbisku.id'],
+            ['name' => 'Pengguna FINBISKU', 'password' => 'user123', 'role' => 'user']
+        );
+
         for ($i = 0; $i < 6; $i++) {
+            $email = $faker->unique()->safeEmail();
+            if (User::where('email', $email)->exists()) {
+                continue;
+            }
             User::create([
                 'name' => $faker->name(),
-                'email' => $faker->unique()->safeEmail(),
-                'password' => 'password123', // di-hash otomatis oleh cast 'hashed'
+                'email' => $email,
+                'password' => 'password123',
+                'role' => 'user',
             ]);
         }
     }

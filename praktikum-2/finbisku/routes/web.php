@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\AdminPageController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UserPageController;
@@ -52,8 +51,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/bookmarks', 'bookmarks')->name('bookmarks');
     });
 
-    // CRUD usaha dengan upload foto
-    Route::resource('business', BusinessController::class);
+    // CRUD usaha (HMVC) dimuat dari Modules/Business/routes/web.php
 
     // Keuangan / transaksi
     Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
@@ -73,7 +71,7 @@ Route::middleware('auth')->group(function () {
     Route::view('/profile/password', 'user.password')->name('profile.password');
 
     // Halaman admin
-    Route::prefix('admin')->name('admin.')->group(function () {
+    Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
         Route::controller(AdminPageController::class)->group(function () {
             Route::get('/', 'dashboard')->name('dashboard');
             Route::get('/users', 'users')->name('users.index');

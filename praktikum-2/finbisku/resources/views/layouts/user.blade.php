@@ -11,9 +11,15 @@
     <x-sidebar-heading>Usaha</x-sidebar-heading>
     <x-sidebar-item :href="route('business.index')" icon="briefcase" :active="request()->routeIs('business.*')"
         :badge="count($usahaList)">Usaha Saya</x-sidebar-item>
+    <x-sidebar-item :href="route('react.business.index')" icon="briefcase"
+        :active="request()->routeIs('react.business.*')">Usaha (React)</x-sidebar-item>
     <x-sidebar-heading>Keuangan</x-sidebar-heading>
     <x-sidebar-item :href="route('transactions.index')" icon="arrow-left-right"
         :active="request()->routeIs('transactions.*')">Keuangan</x-sidebar-item>
+    <x-sidebar-item :href="route('keuangan.index')" icon="wallet"
+        :active="request()->routeIs('keuangan.*')">Keuangan HMVC</x-sidebar-item>
+    <x-sidebar-item :href="route('react.keuangan.index')" icon="wallet"
+        :active="request()->routeIs('react.keuangan.*')">Keuangan (React)</x-sidebar-item>
     <x-sidebar-heading>Edukasi &amp; Cerita</x-sidebar-heading>
     <x-sidebar-item :href="route('user.articles.index')" icon="book-open"
         :active="request()->routeIs('user.articles.*')">Pusat Belajar</x-sidebar-item>
