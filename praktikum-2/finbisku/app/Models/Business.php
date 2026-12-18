@@ -11,7 +11,7 @@ class Business extends Model
     protected $table = 'businesses';
 
     protected $fillable = [
-        'user_id', 'nama', 'jenis', 'kota', 'alamat', 'no_telepon', 'email', 'deskripsi',
+        'user_id', 'nama', 'jenis', 'kota', 'alamat', 'no_telepon', 'email', 'deskripsi', 'foto',
     ];
 
     public function user(): BelongsTo

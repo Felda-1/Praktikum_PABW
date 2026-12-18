@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminPageController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\UserPageController;
@@ -46,16 +47,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', 'dashboard')->name('dashboard');
         Route::get('/dashboard/articles', 'articles')->name('user.articles.index');
         Route::get('/dashboard/articles/{id}', 'article')->whereNumber('id')->name('user.articles.show');
-        Route::get('/business', 'businesses')->name('business.index');
-        Route::get('/business/{id}', 'business')->whereNumber('id')->name('business.show');
         Route::get('/blogs', 'blogs')->name('blogs.index');
         Route::get('/blogs/{id}', 'blog')->whereNumber('id')->name('blogs.show');
         Route::get('/bookmarks', 'bookmarks')->name('bookmarks');
     });
 
-    // Form usaha (halaman contoh)
-    Route::view('/business/add', 'user.business.create')->name('business.create');
-    Route::view('/business/{id}/edit', 'user.business.edit')->whereNumber('id')->name('business.edit');
+    // CRUD usaha dengan upload foto
+    Route::resource('business', BusinessController::class);
 
     // Keuangan / transaksi
     Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');

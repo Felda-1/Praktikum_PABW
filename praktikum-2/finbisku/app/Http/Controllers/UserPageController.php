@@ -45,16 +45,6 @@ class UserPageController extends Controller
         return view('user.bookmarks', ['articles' => SampleData::articles()]);
     }
 
-    public function businesses()
-    {
-        return view('user.business.index', ['businesses' => Business::orderBy('nama')->get()]);
-    }
-
-    public function business(int $id)
-    {
-        return view('user.business.show', ['business' => Business::findOrFail($id)]);
-    }
-
     public function blogs()
     {
         return view('user.blogs.index', ['blogs' => SampleData::blogs()]);
