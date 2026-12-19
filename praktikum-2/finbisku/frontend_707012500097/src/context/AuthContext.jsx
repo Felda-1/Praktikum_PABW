@@ -30,7 +30,6 @@ export function AuthProvider({ children }) {
         if (active) {
           setUser(null)
           setLoading(false)
-          setBootError('')
         }
         return
       }
@@ -44,8 +43,8 @@ export function AuthProvider({ children }) {
         }
       } catch (error) {
         if (error?.status === 401) {
+          setBootError('Sesi telah berakhir. Silakan login kembali.')
           clearSession()
-          if (active) setBootError('Sesi telah berakhir. Silakan login kembali.')
         } else if (active) {
           setBootError(error?.message || 'Gagal memeriksa sesi.')
         }
@@ -95,6 +94,7 @@ export function AuthProvider({ children }) {
       // Sesi lokal tetap dibersihkan meskipun backend tidak dapat dihubungi.
     } finally {
       clearSession()
+      setBootError('')
     }
   }, [token, clearSession])
 
